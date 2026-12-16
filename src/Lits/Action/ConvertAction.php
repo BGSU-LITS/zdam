@@ -23,6 +23,7 @@ final class ConvertAction extends AuthAction
     private array $columns = [];
 
     /** @throws HttpInternalServerErrorException */
+    #[\Override]
     public function action(): void
     {
         try {
@@ -141,10 +142,15 @@ final class ConvertAction extends AuthAction
             $assets = $xml->createElement('assets');
             $xml->appendChild($assets);
 
-            $temp = tempnam(\sys_get_temp_dir(), 'zdam') . \pathinfo(
+            $temp = tempnam(\sys_get_temp_dir(), 'zdam');
+            $ext = \pathinfo(
                 (string) $file->getClientFilename(),
                 \PATHINFO_EXTENSION,
             );
+
+            if (preg_match('/^[a-zA-Z0-9]+$/D', $ext) === 1) {
+                $temp .= '.' . $ext;
+            }
 
             $file->moveTo($temp);
 
